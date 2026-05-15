@@ -1,0 +1,10 @@
+[
+  {
+    "question": "Tìm tất cả User",
+    "cypher": "MATCH (u:User) RETURN u"
+  },
+  {
+    "question": "Ai thích phim The Matrix?",
+    "cypher": "MATCH (u:User)-[:LIKES]->(m:Movie {title: 'The Matrix'}) RETURN u"
+  }
+]

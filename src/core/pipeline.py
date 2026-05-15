@@ -1,0 +1,113 @@
+import time
+from typing import Dict, Any, Callable, Optional
+
+class AgenticPipeline:
+    """
+    Unified Pipeline Orchestrator điều phối toàn bộ quá trình 
+    chuyển đổi Text sang Cypher và thực thi trên Neo4j.
+    """
+    def __init__(
+        self, 
+        neo4j_mgr, 
+        generator, 
+        ner, 
+        schema_filter, 
+        few_shot, 
+        validator, 
+        corrector, 
+        pipeline_logger=None
+    ):
+        self.neo4j_mgr = neo4j_mgr
+        self.generator = generator
+        self.ner = ner
+        self.schema_filter = schema_filter
+        self.few_shot = few_shot
+        self.validator = validator
+        self.corrector = corrector
+        self.pipeline_logger = pipeline_logger
+
+    def run(self, question: str, callbacks: Optional[Dict[str, Callable]] = None) -> Dict[str, Any]:
+        """
+        Thực thi pipeline.
+        
+        Args:
+            question (str): Câu hỏi ngôn ngữ tự nhiên.
+            callbacks (Dict): Các hàm callback để cập nhật UI trực tiếp.
+        """
+        if callbacks is None:
+            callbacks = {}
+            
+        start_time = time.time()
+        
+        # 1. Trích xuất NER
+        entities = self.ner.extract(question)
+        if "on_ner" in callbacks: callbacks["on_ner"](entities)
+        
+        # 2. Lọc Schema
+        raw_schema = self.neo4j_mgr.get_schema()
+        filtered_schema = self.schema_filter.filter(question, entities, raw_schema)
+        if "on_schema" in callbacks: callbacks["on_schema"](filtered_schema)
+        
+        # 3. Few-shot Retrieval
+        few_shots = self.few_shot.get_similar_examples(question)
+        if "on_few_shot" in callbacks: callbacks["on_few_shot"](few_shots)
+        
+        # 4. Sinh mã Cypher
+        cypher = self.generator.generate(question, filtered_schema, few_shots)
+        if "on_generate" in callbacks: callbacks["on_generate"](cypher)
+        
+        # 5. Kiểm định và Sửa lỗi (Validation & Self-Correction)
+        is_valid, error_msg = self.validator.validate(cypher)
+        retries = 0
+        max_retries = 3
+        final_cypher = cypher
+        
+        while not is_valid and retries < max_retries:
+            if "on_correcting" in callbacks: callbacks["on_correcting"](error_msg, retries+1, max_retries)
+            final_cypher = self.corrector.correct(question, filtered_schema, final_cypher, error_msg)
+            if "on_corrected" in callbacks: callbacks["on_corrected"](final_cypher)
+            
+            is_valid, error_msg = self.validator.validate(final_cypher)
+            retries += 1
+            
+        # 6. Thực thi truy vấn
+        execution_success = False
+        results = []
+        if is_valid:
+            try:
+                results = self.neo4j_mgr.execute_query(final_cypher)
+                execution_success = True
+            except Exception as e:
+                if "on_execute_error" in callbacks: callbacks["on_execute_error"](str(e))
+                execution_success = False
+                
+        latency = time.time() - start_time
+        
+        # 7. Lưu Log
+        if self.pipeline_logger:
+            self.pipeline_logger.log({
+                "question": question,
+                "entities": entities.model_dump() if hasattr(entities, "model_dump") else {},
+                "filtered_schema": filtered_schema,
+                "generated_cypher": cypher,
+                "corrected_cypher": final_cypher if cypher != final_cypher else None,
+                "retries": retries,
+                "is_valid": is_valid,
+                "execution_success": execution_success,
+                "latency": latency,
+                "token_usage": 0,
+                "cost": 0.0
+            })
+            
+        return {
+            "question": question,
+            "cypher": final_cypher,
+            "results": results,
+            "is_valid": is_valid,
+            "execution_success": execution_success,
+            "latency": latency,
+            "retries": retries,
+            "entities": entities,
+            "filtered_schema": filtered_schema,
+            "few_shots": few_shots
+        }

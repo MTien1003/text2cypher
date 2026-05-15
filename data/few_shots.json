@@ -1,0 +1,14 @@
+[
+  {
+    "question": "Tìm tất cả các User",
+    "cypher": "MATCH (u:User) RETURN u"
+  },
+  {
+    "question": "Ai đã rate bộ phim The Matrix?",
+    "cypher": "MATCH (u:User)-[r:RATED]->(m:Movie {title: 'The Matrix'}) RETURN u.name, r.rating"
+  },
+  {
+    "question": "Ai là bạn của Alice?",
+    "cypher": "MATCH (u:User {name: 'Alice'})-[:KNOWS]->(f) RETURN f"
+  }
+]
