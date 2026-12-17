@@ -1,1 +1,7 @@
 .env
+results/
+logs/
+venv/
+__pycache__/
+llm_cache.db
+vector_index/
