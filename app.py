@@ -1,6 +1,8 @@
+# pyrefly: ignore [missing-import]
 import streamlit as st
 import pandas as pd
 from langchain_core.globals import set_llm_cache
+# pyrefly: ignore [missing-import]
 from langchain_community.cache import SQLiteCache
 
 # Kích hoạt LLM Caching toàn cục để tiết kiệm API Quota (Lưu vào file SQLite)
@@ -51,7 +53,7 @@ with col_input:
     st.info("Hãy nhập câu hỏi bằng Tiếng Việt mô tả yêu cầu trích xuất dữ liệu.")
     
     with st.form(key="query_form"):
-        question_input = st.text_area("", placeholder="Ví dụ: Ai đã rate bộ phim The Matrix?", height=150, label_visibility="collapsed")
+        question_input = st.text_area("", placeholder="Ví dụ: Thuốc metformin được chỉ định điều trị những bệnh nào?", height=150, label_visibility="collapsed")
         submit_btn = st.form_submit_button("🚀 Thực thi", type="primary", use_container_width=True)
 
 if submit_btn:

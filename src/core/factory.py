@@ -7,8 +7,18 @@ from src.retrieval.few_shot import FewShotRetriever
 from src.validation.validator import CypherValidator
 from src.validation.self_correction import SelfCorrector
 from src.evaluation.logger import PipelineLogger
-from langchain_google_genai import ChatGoogleGenerativeAI
+# pyrefly: ignore [missing-import]
+from langchain_groq import ChatGroq
+# pyrefly: ignore [missing-import]
+from langchain_community.cache import SQLiteCache
+from langchain_core.globals import set_llm_cache
 from src.core.config import settings
+import os
+
+# Bật SQLite cache: mọi lời gọi LLM trùng lặp sẽ lấy từ cache thay vì gọi API
+# => Tiết kiệm đáng kể quota (20 requests/ngày của free tier)
+_CACHE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "llm_cache.db")
+set_llm_cache(SQLiteCache(database_path=_CACHE_PATH))
 
 _pipeline_instance = None
 
@@ -19,11 +29,11 @@ def get_pipeline() -> AgenticPipeline:
     """
     global _pipeline_instance
     if _pipeline_instance is None:
-        # Sử dụng model gemini-2.5-flash-lite để có hạn mức Free-Tier cao hơn
-        llm = ChatGoogleGenerativeAI(
-            model="gemini-2.5-flash-lite",
+        # LLM chạy trên Groq (model cấu hình qua LLM_MODEL trong .env)
+        llm = ChatGroq(
+            model=settings.LLM_MODEL,
             temperature=0.0,
-            google_api_key=settings.GOOGLE_API_KEY
+            api_key=settings.GROQ_API_KEY
         )
         
         neo4j_mgr = Neo4jManager()

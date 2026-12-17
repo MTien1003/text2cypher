@@ -26,13 +26,14 @@ class AgenticPipeline:
         self.corrector = corrector
         self.pipeline_logger = pipeline_logger
 
-    def run(self, question: str, callbacks: Optional[Dict[str, Callable]] = None) -> Dict[str, Any]:
+    def run(self, question: str, callbacks: Optional[Dict[str, Callable]] = None, expected_rows: Optional[list] = None) -> Dict[str, Any]:
         """
         Thực thi pipeline.
         
         Args:
             question (str): Câu hỏi ngôn ngữ tự nhiên.
             callbacks (Dict): Các hàm callback để cập nhật UI trực tiếp.
+            expected_rows (Optional[list]): Kết quả chuẩn (ground truth) nếu có, để tính Precision/Recall/F1.
         """
         if callbacks is None:
             callbacks = {}
@@ -85,7 +86,7 @@ class AgenticPipeline:
         
         # 7. Lưu Log
         if self.pipeline_logger:
-            self.pipeline_logger.log({
+            log_data = {
                 "question": question,
                 "entities": entities.model_dump() if hasattr(entities, "model_dump") else {},
                 "filtered_schema": filtered_schema,
@@ -97,7 +98,18 @@ class AgenticPipeline:
                 "latency": latency,
                 "token_usage": 0,
                 "cost": 0.0
-            })
+            }
+            log_data["num_pred_rows"] = len(results)
+            if expected_rows is not None:
+                try:
+                    from src.evaluation.metrics import result_prf
+                    prf = result_prf(results, expected_rows) if execution_success else \
+                        {"precision": 0.0, "recall": 0.0, "f1": 0.0}
+                    log_data["num_true_rows"] = len(expected_rows)
+                    log_data.update(prf)
+                except Exception:
+                    pass
+            self.pipeline_logger.log(log_data)
             
         return {
             "question": question,

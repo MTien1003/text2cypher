@@ -1,0 +1,64 @@
+﻿question,entities,filtered_schema,generated_cypher,corrected_cypher,retries,is_valid,execution_success,latency,token_usage,cost,num_pred_rows,num_true_rows,precision,recall,f1,timestamp
+Which medications have more off-label uses than approved indications?,"{""nodes"": [""medications"", ""off-label uses"", ""approved indications""], ""relationships"": [""have more off-label uses than approved indications""]}","Node labels:
+- drug {id: STRING, name: STRING}
+- disease {id: STRING, name: STRING}
+
+Relationship types:
+- (:drug)-[:off_label_use]->(:disease)
+- (:drug)-[:indication]->(:disease)","MATCH (d:drug)
+OPTIONAL MATCH (d)-[:off_label_use]->(off:disease)
+WITH d, count(DISTINCT off) AS offCount
+OPTIONAL MATCH (d)-[:indication]->(ind:disease)
+WITH d, offCount, count(DISTINCT ind) AS indCount
+WHERE offCount > indCount
+RETURN d.name",,0,True,True,2.0067014694213867,0,0.0,187,187,1.0,1.0,1.0,2026-11-25T15:19:39.385336
+Which medications have more off-label uses than approved uses?,"{""nodes"": [""medications"", ""off-label uses"", ""approved uses""], ""relationships"": [""have more off-label uses than approved uses""]}","Node labels:
+- drug {id: STRING, name: STRING, source: STRING, description: STRING, half_life: STRING, mechanism_of_action: STRING, pharmacodynamics: STRING, aggregate_state: STRING, molecular_weight: FLOAT, tpsa: FLOAT, clogp: FLOAT}
+- disease {id: STRING, name: STRING, source: STRING, prevalence: STRING, epidemiology: STRING, management_and_treatment: STRING, causes: STRING, risk_factors: STRING, complications: STRING, prevention: STRING, when_to_see_a_doctor: STRING, description: STRING, index: INTEGER}
+
+Relationship types:
+- (:drug)-[:off_label_use]->(:disease)
+- (:drug)-[:indication]->(:disease)","MATCH (d:drug)
+OPTIONAL MATCH (d)-[:off_label_use]->(off:disease)
+WITH d, count(DISTINCT off) AS offCount
+OPTIONAL MATCH (d)-[:indication]->(ind:disease)
+WITH d, offCount, count(DISTINCT ind) AS indCount
+WHERE offCount > indCount
+RETURN d.name AS medication, offCount, indCount",,0,True,True,4.040676832199097,0,0.0,187,187,1.0,1.0,1.0,2026-11-25T15:19:43.427692
+Which diseases have only treatments that have no side effects at all?,"{""nodes"": [""diseases"", ""treatments"", ""side effects""], ""relationships"": [""have only"", ""have no side effects""]}","Node properties:
+- disease {name: STRING}
+- drug {name: STRING}
+- effect_or_phenotype {name: STRING}
+
+Relationships:
+- (:disease)-[:indication]->(:drug)
+- (:drug)-[:side_effect]->(:effect_or_phenotype)","MATCH (dis:disease)-[:indication]->(d:drug)
+WITH dis, collect(d) AS drugs
+WHERE all(drug IN drugs WHERE NOT (drug)-[:side_effect]->())
+RETURN dis.name",,0,True,True,3.024223566055298,0,0.0,236,236,1.0,1.0,1.0,2026-11-25T15:19:46.453468
+How does Asbestos interact with the human body?,"{""nodes"": [""asbestos"", ""human body""], ""relationships"": [""interact""]}","Node labels and properties:
+- exposure {id: STRING, name: STRING, source: STRING, index: INTEGER}
+- anatomy {id: STRING, name: STRING, source: STRING, index: INTEGER}
+- gene_or_protein {id: STRING, name: STRING, source: STRING, index: INTEGER}
+
+Relationship types:
+- (:exposure)-[:interacts_with]->(:gene_or_protein)
+- (:gene_or_protein)-[:expression_present]->(:anatomy)
+- (:gene_or_protein)-[:expression_absent]->(:anatomy)","MATCH (exp:exposure) 
+WHERE toLower(exp.name) CONTAINS toLower('asbestos')
+MATCH (exp)-[:interacts_with]->(gp:gene_or_protein)
+OPTIONAL MATCH (gp)-[rel:expression_present|expression_absent]->(an:anatomy)
+RETURN gp.name AS gene_or_protein, an.name AS anatomy, 
+       CASE WHEN type(rel) IS NULL THEN null 
+            ELSE type(rel) END AS expression_status",,0,True,True,9.783913135528564,0,0.0,2027,38,0.0,0.0,0.0,2026-11-25T15:19:56.243010
+Which exposures are linked to more than 10 diseases?,"{""nodes"": [""exposures"", ""diseases""], ""relationships"": [""linked to""]}","Node labels:
+- exposure {id: STRING, name: STRING, source: STRING, index: INTEGER}
+- disease {id: STRING, name: STRING, source: STRING, prevalence: STRING, epidemiology: STRING, management_and_treatment: STRING, causes: STRING, risk_factors: STRING, complications: STRING, prevention: STRING, when_to_see_a_doctor: STRING, description: STRING, index: INTEGER}
+
+Relationship types:
+- (:exposure)-[:linked_to]->(:disease)
+- (:disease)-[:linked_to]->(:exposure)","MATCH (e:exposure)-[:linked_to]->(d:disease)
+WITH e, count(DISTINCT d) AS diseaseCount
+WHERE diseaseCount > 10
+RETURN e.id, e.name, diseaseCount
+ORDER BY diseaseCount DESC",,0,True,True,23.4105007648468,0,0.0,51,51,1.0,1.0,1.0,2026-11-25T15:20:19.659016

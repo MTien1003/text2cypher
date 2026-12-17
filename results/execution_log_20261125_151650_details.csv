@@ -1,0 +1,70 @@
+﻿question,entities,filtered_schema,generated_cypher,corrected_cypher,retries,is_valid,execution_success,latency,token_usage,cost,num_pred_rows,num_true_rows,precision,recall,f1,timestamp
+Which medications have more off-label uses than approved indications?,"{""nodes"": [""medications"", ""off-label uses"", ""approved indications""], ""relationships"": [""have more off-label uses than approved indications""]}","Node labels:
+- drug {id: STRING, name: STRING, source: STRING, description: STRING, half_life: STRING, mechanism_of_action: STRING, pharmacodynamics: STRING, aggregate_state: STRING, molecular_weight: FLOAT, tpsa: FLOAT, clogp: FLOAT, index: INTEGER}
+- disease {id: STRING, name: STRING, source: STRING, index: INTEGER}
+
+Relationship types:
+- (:drug)-[:off_label_use]->(:disease)
+- (:disease)-[:off_label_use]->(:drug)
+- (:drug)-[:indication]->(:disease)
+- (:disease)-[:indication]->(:drug)","MATCH (d:drug)
+OPTIONAL MATCH (d)-[:off_label_use]->(off:disease)
+WITH d, count(DISTINCT off) AS offCount
+OPTIONAL MATCH (d)-[:indication]->(ind:disease)
+WITH d, offCount, count(DISTINCT ind) AS indCount
+WHERE offCount > indCount
+RETURN d.name AS medication, offCount, indCount",,0,True,True,3.4177207946777344,0,0.0,187,187,1.0,1.0,1.0,2026-11-25T15:16:54.114072
+Which medications have more off-label uses than approved uses?,"{""nodes"": [""medications"", ""off-label uses"", ""approved uses""], ""relationships"": [""have more off-label uses than approved uses""]}","Node properties:
+drug {id: STRING, name: STRING, source: STRING, description: STRING, half_life: STRING, mechanism_of_action: STRING, pharmacodynamics: STRING, aggregate_state: STRING, molecular_weight: FLOAT, tpsa: FLOAT, clogp: FLOAT, index: INTEGER}
+disease {id: STRING, name: STRING, source: STRING, prevalence: STRING, epidemiology: STRING, management_and_treatment: STRING, causes: STRING, risk_factors: STRING, complications: STRING, prevention: STRING, when_to_see_a_doctor: STRING, description: STRING, index: INTEGER}
+
+Relationships:
+(:drug)-[:off_label_use]->(:disease)
+(:drug)-[:indication]->(:disease)","MATCH (d:drug)
+OPTIONAL MATCH (d)-[:off_label_use]->(off:disease)
+WITH d, count(DISTINCT off) AS offCount
+OPTIONAL MATCH (d)-[:indication]->(ind:disease)
+WITH d, offCount, count(DISTINCT ind) AS indCount
+WHERE offCount > indCount
+RETURN d.name AS medication, offCount, indCount",,0,True,True,3.310981035232544,0,0.0,187,187,1.0,1.0,1.0,2026-11-25T15:16:57.427046
+Which diseases have only treatments that have no side effects at all?,"{""nodes"": [""diseases"", ""treatments"", ""side effects""], ""relationships"": [""have only"", ""have no side effects""]}","Node properties:
+disease {id: STRING, name: STRING}
+drug {id: STRING, name: STRING}
+effect_or_phenotype {id: STRING, name: STRING}
+
+Relationships:
+(:disease)-[:indication]->(:drug)
+(:drug)-[:side_effect]->(:effect_or_phenotype)","MATCH (dis:disease)-[:indication]->(d:drug)
+WITH dis, collect(d) AS drugs
+WHERE all(drug IN drugs WHERE NOT (drug)-[:side_effect]->())
+RETURN dis.name",,0,True,True,3.1654186248779297,0,0.0,236,236,1.0,1.0,1.0,2026-11-25T15:17:00.594410
+How does Asbestos interact with the human body?,"{""nodes"": [""asbestos"", ""human body""], ""relationships"": [""interact""]}","Node properties:
+exposure {id: STRING, name: STRING, source: STRING, index: INTEGER}
+anatomy {id: STRING, name: STRING, source: STRING, index: INTEGER}
+gene_or_protein {id: STRING, name: STRING, source: STRING, index: INTEGER}
+biological_process {id: STRING, name: STRING, source: STRING, index: INTEGER}
+molecular_function {id: STRING, name: STRING, source: STRING, index: INTEGER}
+cellular_component {id: STRING, name: STRING, source: STRING, index: INTEGER}
+
+Relationships:
+(:exposure)-[:interacts_with]->(:gene_or_protein)
+(:exposure)-[:interacts_with]->(:biological_process)
+(:exposure)-[:interacts_with]->(:molecular_function)
+(:exposure)-[:interacts_with]->(:cellular_component)
+(:gene_or_protein)-[:interacts_with]->(:exposure)
+(:gene_or_protein)-[:expression_present]->(:anatomy)
+(:gene_or_protein)-[:expression_absent]->(:anatomy)
+(:anatomy)-[:expression_present]->(:gene_or_protein)
+(:anatomy)-[:expression_absent]->(:gene_or_protein)","MATCH (e:exposure) 
+WHERE toLower(e.name) = toLower('asbestos')
+MATCH (e)-[r:interacts_with]->(t)
+RETURN type(r) AS interaction, labels(t) AS targetLabels, t.name AS targetName, t.id AS targetId",,0,True,True,20.73727774620056,0,0.0,38,38,1.0,1.0,1.0,2026-11-25T15:17:21.332891
+Which exposures are linked to more than 10 diseases?,"{""nodes"": [""exposures"", ""diseases""], ""relationships"": [""linked to""]}","Node labels:
+- exposure {id: STRING, name: STRING, source: STRING, index: INTEGER}
+- disease {id: STRING, name: STRING, source: STRING, index: INTEGER}
+
+Relationships:
+- (:exposure)-[:linked_to]->(:disease)","MATCH (e:exposure)-[:linked_to]->(d:disease)
+WITH e, count(DISTINCT d) AS diseaseCount
+WHERE diseaseCount > 10
+RETURN e.name AS exposure, diseaseCount",,0,True,True,17.40641188621521,0,0.0,51,51,1.0,1.0,1.0,2026-11-25T15:17:38.740127

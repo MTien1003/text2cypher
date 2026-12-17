@@ -1,0 +1,10 @@
+{
+    "total_queries": 3,
+    "exact_match_rate": 0.6666666666666666,
+    "avg_google_bleu": 0.9166666666666666,
+    "execution_accuracy": 1.0,
+    "ontology_validity_rate": 1.0,
+    "semantic_match_rate": 0.6666666666666666,
+    "avg_latency": 9.962538878122965,
+    "avg_retry_count": 0.0
+}

@@ -1,0 +1,11 @@
+{
+    "total_queries": 5,
+    "precision": 0.002958876629889669,
+    "recall": 0.2,
+    "f1_score": 0.005831480108722511,
+    "execution_accuracy": 1.0,
+    "ontology_validity_rate": 1.0,
+    "perfect_match_rate": 0.0,
+    "avg_latency": 10.594980621337891,
+    "avg_retry_count": 0.0
+}

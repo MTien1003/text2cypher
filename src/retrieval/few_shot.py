@@ -86,6 +86,12 @@ class FewShotRetriever:
             return "Không có ví dụ mẫu nào."
             
         try:
+            """
+            FAISS sẽ:
+                - Embedding câu hỏi.
+                - So sánh với các vector đã lưu.
+                - Chọn k ví dụ gần nhất.
+            """
             docs = self.vectorstore.similarity_search(question, k=k)
             if not docs:
                 return "Không tìm thấy ví dụ mẫu phù hợp."

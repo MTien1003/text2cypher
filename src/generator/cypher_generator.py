@@ -21,7 +21,18 @@ class CypherGenerator:
             self.llm = llm_model
             
             self.prompt = ChatPromptTemplate.from_messages([
-                ("system", "Bạn là chuyên gia Neo4j Cypher. Chỉ sử dụng schema được cung cấp. Chỉ trả về truy vấn Cypher. Dưới đây có thể là một số ví dụ tương tự để tham khảo."),
+                ("system", (
+                    "Bạn là chuyên gia Neo4j Cypher. Chỉ sử dụng schema được cung cấp. Chỉ trả về truy vấn Cypher thuần túy, không markdown.\n\n"
+                    "QUY TẮC BẮT BUỘC:\n"
+                    "1. Khi so sánh giá trị chuỗi (string) của property bất kỳ (tên người, tên công ty, địa điểm, v.v.), "
+                    "LUÔN LUÔN dùng toLower() ở cả hai vế để so sánh case-insensitive.\n"
+                    "   Ví dụ ĐÚNG:  WHERE toLower(p.name) = toLower('nguyen van a')\n"
+                    "   Ví dụ SAI:   WHERE p.name = 'nguyen van a'\n"
+                    "2. Dùng CONTAINS thay vì = nếu có thể người dùng chỉ nhập một phần tên:\n"
+                    "   Ví dụ:  WHERE toLower(p.name) CONTAINS toLower('van a')\n"
+                    "3. Không bịa property hay label không có trong schema.\n"
+                    "4. Dưới đây có thể là một số ví dụ tương tự để tham khảo."
+                )),
                 ("human", "Schema:\n{schema}\n\nVí dụ tham khảo:\n{examples}\n\nCâu hỏi: {question}\n\nCypher:")
             ])
             

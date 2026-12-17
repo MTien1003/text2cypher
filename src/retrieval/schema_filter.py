@@ -47,10 +47,15 @@ class SchemaFilter:
                 })
                 return filtered_schema
             except Exception as e:
-                if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
-                    if attempt < retries - 1:
-                        logger.warning(f"SchemaFilter: Vượt quota API (429). Chờ 30s... (Lần {attempt+1}/{retries})")
-                        time.sleep(30)
+                error_str = str(e)
+                if "429" in error_str or "RESOURCE_EXHAUSTED" in error_str:
+                    is_daily_quota = "PerDay" in error_str or "per_day" in error_str.lower()
+                    if is_daily_quota:
+                        logger.error("SchemaFilter: Hết quota ngày. Fallback về schema gốc.")
+                        return schema  # Fallback ngay, không retry
+                    elif attempt < retries - 1:
+                        logger.warning(f"SchemaFilter: Rate limit tạm thời. Chờ 35s... (Lần {attempt+1}/{retries})")
+                        time.sleep(35)
                         continue
                 logger.warning(f"Lỗi khi lọc schema (fallback về schema gốc): {e}")
                 return schema

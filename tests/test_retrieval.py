@@ -8,11 +8,11 @@ def test_ner_extractor():
     extractor = NERExtractor(MagicMock())
     # Mocking extractor output
     extractor.extractor = MagicMock()
-    extractor.extractor.invoke.return_value = Entities(nodes=["Alice"], relationships=["KNOWS"])
+    extractor.extractor.invoke.return_value = Entities(nodes=["Metformin"], relationships=["INDICATION"])
     
-    entities = extractor.extract("Ai biết Alice?")
-    assert "Alice" in entities.nodes
-    assert "KNOWS" in entities.relationships
+    entities = extractor.extract("Metformin điều trị bệnh gì?")
+    assert "metformin" in entities.nodes
+    assert "indication" in entities.relationships
 
 def test_schema_filter():
     filter_instance = SchemaFilter(MagicMock())

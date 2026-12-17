@@ -1,14 +1,42 @@
 [
   {
-    "question": "Tìm tất cả các User",
-    "cypher": "MATCH (u:User) RETURN u"
+    "question": "Which diseases is the drug metformin indicated for?",
+    "cypher": "MATCH (d:drug {name: 'metformin'})-[:indication]->(dis:disease) RETURN dis.name"
   },
   {
-    "question": "Ai đã rate bộ phim The Matrix?",
-    "cypher": "MATCH (u:User)-[r:RATED]->(m:Movie {title: 'The Matrix'}) RETURN u.name, r.rating"
+    "question": "Which drugs are contraindicated for asthma?",
+    "cypher": "MATCH (dis:disease {name: 'asthma'})-[:contraindication]->(d:drug) RETURN d.name"
   },
   {
-    "question": "Ai là bạn của Alice?",
-    "cypher": "MATCH (u:User {name: 'Alice'})-[:KNOWS]->(f) RETURN f"
+    "question": "What are the side effects of aspirin?",
+    "cypher": "MATCH (d:drug {name: 'aspirin'})-[:side_effect]->(e:effect_or_phenotype) RETURN e.name"
+  },
+  {
+    "question": "Which diseases are associated with the gene TP53?",
+    "cypher": "MATCH (g:gene_or_protein {name: 'tp53'})-[:associated_with]->(dis:disease) RETURN dis.name"
+  },
+  {
+    "question": "Which genes or proteins does the drug imatinib target?",
+    "cypher": "MATCH (d:drug {name: 'imatinib'})-[:target]->(g:gene_or_protein) RETURN g.name"
+  },
+  {
+    "question": "What phenotypes are present in type 2 diabetes mellitus?",
+    "cypher": "MATCH (dis:disease {name: 'type 2 diabetes mellitus'})-[:phenotype_present]->(p:effect_or_phenotype) RETURN p.name"
+  },
+  {
+    "question": "Which genes or proteins interact with BRCA1?",
+    "cypher": "MATCH (g:gene_or_protein {name: 'brca1'})-[:ppi]->(g2:gene_or_protein) RETURN g2.name"
+  },
+  {
+    "question": "In which anatomical regions is the gene INS expressed?",
+    "cypher": "MATCH (g:gene_or_protein {name: 'ins'})-[:expression_present]->(a:anatomy) RETURN a.name"
+  },
+  {
+    "question": "Which drugs have a synergistic interaction with metformin?",
+    "cypher": "MATCH (d:drug {name: 'metformin'})-[:synergistic_interaction]->(d2:drug) RETURN d2.name"
+  },
+  {
+    "question": "How many drugs are indicated for asthma?",
+    "cypher": "MATCH (d:drug)-[:indication]->(dis:disease {name: 'asthma'}) RETURN count(DISTINCT d) AS drug_count"
   }
 ]

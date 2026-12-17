@@ -1,0 +1,13 @@
+﻿question,entities,filtered_schema,generated_cypher,corrected_cypher,retries,is_valid,execution_success,latency,token_usage,cost,timestamp,target_cypher,exact_match,google_bleu,data_match
+Tìm tất cả User,"{""nodes"": [""User""], ""relationships"": [""tìm""]}","Node properties:
+User {name: STRING, age: INTEGER, country: STRING}",MATCH (u:User) RETURN u,,0,True,True,16.69444441795349,0,0.0,2026-05-23T22:04:57.602933,,,,
+Tìm tất cả User,,,MATCH (u:User) RETURN u,,0,True,True,16.700074672698975,0,0.0,2026-05-23T22:04:57.608580,MATCH (u:User) RETURN u,True,1.0,True
+Ai thích phim The Matrix?,"{""nodes"": [""The Matrix""], ""relationships"": [""thích""]}","Node properties:
+Movie {title: STRING}
+Relationship properties:
+LIKES {}
+The relationships:
+(:User)-[:LIKES]->(:Movie)",MATCH (u:User)-[:LIKES]->(m:Movie {title: 'The Matrix'}) RETURN u.name,,0,True,True,12.626039981842041,0,0.0,2026-05-23T22:05:10.236387,,,,
+Ai thích phim The Matrix?,,,MATCH (u:User)-[:LIKES]->(m:Movie {title: 'The Matrix'}) RETURN u.name,,0,True,True,12.718860387802124,0,0.0,2026-05-23T22:05:10.329225,MATCH (u:User)-[:LIKES]->(m:Movie {title: 'The Matrix'}) RETURN u,False,0.75,False
+Tìm tất cả các Movie,"{""nodes"": [""Movie""], ""relationships"": [""tìm tất cả""]}","Movie {released: INTEGER, title: STRING}",MATCH (m:Movie) RETURN m,,0,True,True,0.46228981018066406,0,0.0,2026-05-23T22:05:10.792286,,,,
+Tìm tất cả các Movie,,,MATCH (m:Movie) RETURN m,,0,True,True,0.46868157386779785,0,0.0,2026-05-23T22:05:10.798677,MATCH (m:Movie) RETURN m,True,1.0,True

@@ -1,7 +1,9 @@
+# pyrefly: ignore [missing-import]
 import streamlit as st
 import pandas as pd
 import json
 from pathlib import Path
+# pyrefly: ignore [missing-import]
 import plotly.express as px
 
 st.set_page_config(page_title="Evaluation", page_icon="📈", layout="wide")
@@ -59,18 +61,20 @@ else:
                 total_queries = len(df)
                 validity_rate = df["is_valid"].mean() * 100 if "is_valid" in df.columns else 0
                 exec_acc = df["execution_success"].mean() * 100 if "execution_success" in df.columns else 0
-                em_rate = df["exact_match"].mean() * 100 if "exact_match" in df.columns else 0
-                semantic_rate = df["data_match"].mean() * 100 if "data_match" in df.columns else 0
+                # Chỉ tính trên các bản ghi có ground truth (có cột precision/recall/f1)
+                precision = df["precision"].mean() * 100 if "precision" in df.columns else 0
+                recall = df["recall"].mean() * 100 if "recall" in df.columns else 0
+                f1 = df["f1"].mean() * 100 if "f1" in df.columns else 0
                 avg_latency = df["latency"].mean() if "latency" in df.columns else 0
                 
-                # Sửa thành 5 cột
-                col1, col2, col3, col4, col5 = st.columns(5)
+                col1, col2, col3, col4, col5, col6 = st.columns(6)
                 
                 col1.metric("Tổng số truy vấn (Queries)", total_queries)
                 col2.metric("Tỷ lệ hợp lệ (Ontology)", f"{validity_rate:.1f}%")
                 col3.metric("Tỷ lệ thực thi (Exec Acc)", f"{exec_acc:.1f}%")
-                col4.metric("Exact Match (Khớp 100%)", f"{em_rate:.1f}%")
-                col5.metric("Semantic Match (Dữ liệu khớp)", f"{semantic_rate:.1f}%")
+                col4.metric("Precision", f"{precision:.1f}%")
+                col5.metric("Recall", f"{recall:.1f}%")
+                col6.metric("F1-score", f"{f1:.1f}%")
                 
                 st.divider()
                 
@@ -81,8 +85,8 @@ else:
                     
                     # Vẽ biểu đồ bằng Plotly
                     metrics_data = {
-                        "Chỉ số Metric": ["Ontology", "Execution", "Exact Match", "Semantic Match"],
-                        "Tỷ lệ thành công (%)": [validity_rate, exec_acc, em_rate, semantic_rate]
+                        "Chỉ số Metric": ["Ontology", "Execution", "Precision", "Recall", "F1-score"],
+                        "Tỷ lệ thành công (%)": [validity_rate, exec_acc, precision, recall, f1]
                     }
                     df_metrics = pd.DataFrame(metrics_data)
                     
@@ -92,7 +96,7 @@ else:
                         y="Tỷ lệ thành công (%)", 
                         color="Chỉ số Metric", 
                         text_auto='.1f',
-                        color_discrete_sequence=['#4CAF50', '#2196F3', '#FF9800', '#9C27B0']
+                        color_discrete_sequence=['#4CAF50', '#2196F3', '#FF9800', '#9C27B0', '#E91E63']
                     )
                     fig.update_layout(
                         showlegend=False, 
@@ -109,14 +113,13 @@ else:
                     if "retries" in df.columns:
                         avg_retry = df["retries"].mean()
                         st.metric("Số lần Tự sửa lỗi trung bình", f"{avg_retry:.1f} lần/câu")
-                        
-                    st.info("**Insights:** Quá trình tự sửa lỗi (Self-Correction) thường làm tăng độ trễ nhưng đổi lại giúp đảm bảo tính hợp lệ (Ontology) cao hơn.")
+                    
                         
                 st.divider()
                 st.subheader("4. Trích xuất Dữ liệu Log (Logs Detail)")
                 
                 # Tùy chọn hiển thị dạng Dataframe cấu trúc đẹp
-                display_cols = ["question", "generated_cypher", "is_valid", "execution_success", "exact_match", "latency", "retries"]
+                display_cols = ["question", "generated_cypher", "is_valid", "execution_success", "precision", "recall", "f1", "num_pred_rows", "num_true_rows", "latency", "retries"]
                 available_cols = [c for c in display_cols if c in df.columns]
                 st.dataframe(df[available_cols], use_container_width=True)
                 

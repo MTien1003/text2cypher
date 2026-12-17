@@ -66,14 +66,15 @@ class EvaluationReporter:
         """Hàm nội bộ vẽ biểu đồ cột từ summary dictionary."""
         try:
             metrics = {
-                'Exact Match': summary.get('exact_match_rate', 0) * 100,
-                'Google-BLEU': summary.get('avg_google_bleu', 0) * 100,
+                'Precision': summary.get('precision', 0) * 100,
+                'Recall': summary.get('recall', 0) * 100,
+                'F1-score': summary.get('f1_score', 0) * 100,
                 'Execution Acc': summary.get('execution_accuracy', 0) * 100,
                 'Ontology Valid': summary.get('ontology_validity_rate', 0) * 100
             }
             
             plt.figure(figsize=(10, 6))
-            colors = ['#4CAF50', '#2196F3', '#FFC107', '#9C27B0']
+            colors = ['#4CAF50', '#2196F3', '#FF5722', '#FFC107', '#9C27B0']
             bars = plt.bar(metrics.keys(), metrics.values(), color=colors)
             
             plt.ylim(0, 105)

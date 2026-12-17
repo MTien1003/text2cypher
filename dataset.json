@@ -1,10 +1,50 @@
 [
   {
-    "question": "Tìm tất cả User",
-    "cypher": "MATCH (u:User) RETURN u"
+    "question": "Tìm các bệnh mà thuốc metformin được chỉ định điều trị",
+    "cypher": "MATCH (d:drug {name: 'metformin'})-[:indication]->(dis:disease) RETURN dis.name"
   },
   {
-    "question": "Ai thích phim The Matrix?",
-    "cypher": "MATCH (u:User)-[:LIKES]->(m:Movie {title: 'The Matrix'}) RETURN u"
+    "question": "Liệt kê các thuốc chống chỉ định với bệnh asthma",
+    "cypher": "MATCH (dis:disease {name: 'asthma'})-[:contraindication]->(d:drug) RETURN d.name"
+  },
+  {
+    "question": "Aspirin gây ra những tác dụng phụ nào?",
+    "cypher": "MATCH (d:drug {name: 'aspirin'})-[:side_effect]->(e:effect_or_phenotype) RETURN e.name"
+  },
+  {
+    "question": "Những bệnh nào liên quan đến gen BRCA1?",
+    "cypher": "MATCH (g:gene_or_protein {name: 'brca1'})-[:associated_with]->(dis:disease) RETURN dis.name"
+  },
+  {
+    "question": "Thuốc nào tác động lên gen TP53?",
+    "cypher": "MATCH (d:drug)-[:target]->(g:gene_or_protein {name: 'tp53'}) RETURN d.name"
+  },
+  {
+    "question": "Bệnh type 2 diabetes mellitus có những kiểu hình nào?",
+    "cypher": "MATCH (dis:disease {name: 'type 2 diabetes mellitus'})-[:phenotype_present]->(p:effect_or_phenotype) RETURN p.name"
+  },
+  {
+    "question": "Gen TP53 tương tác protein-protein với những gen nào?",
+    "cypher": "MATCH (g:gene_or_protein {name: 'tp53'})-[:ppi]->(g2:gene_or_protein) RETURN g2.name"
+  },
+  {
+    "question": "Gen INS biểu hiện ở những cơ quan nào?",
+    "cypher": "MATCH (g:gene_or_protein {name: 'ins'})-[:expression_present]->(a:anatomy) RETURN a.name"
+  },
+  {
+    "question": "Những thuốc nào có tương tác hiệp đồng với aspirin?",
+    "cypher": "MATCH (d:drug {name: 'aspirin'})-[:synergistic_interaction]->(d2:drug) RETURN d2.name"
+  },
+  {
+    "question": "Có bao nhiêu thuốc được chỉ định điều trị bệnh asthma?",
+    "cypher": "MATCH (d:drug)-[:indication]->(dis:disease {name: 'asthma'}) RETURN count(DISTINCT d) AS so_thuoc"
+  },
+  {
+    "question": "Những thuốc nào vừa điều trị type 2 diabetes mellitus vừa tương tác hiệp đồng với metformin?",
+    "cypher": "MATCH (d:drug)-[:indication]->(dis:disease {name: 'type 2 diabetes mellitus'}) MATCH (d)-[:synergistic_interaction]->(m:drug {name: 'metformin'}) RETURN DISTINCT d.name"
+  },
+  {
+    "question": "Những gen nào vừa liên quan đến bệnh asthma vừa là đích tác động của aspirin?",
+    "cypher": "MATCH (g:gene_or_protein)-[:associated_with]->(dis:disease {name: 'asthma'}) MATCH (d:drug {name: 'aspirin'})-[:target]->(g) RETURN DISTINCT g.name"
   }
 ]

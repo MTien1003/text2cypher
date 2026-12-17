@@ -1,0 +1,41 @@
+﻿question,entities,filtered_schema,generated_cypher,corrected_cypher,retries,is_valid,execution_success,latency,token_usage,cost,timestamp,target_cypher,exact_match,google_bleu,data_match
+Tìm tất cả các bộ phim,"{""nodes"": [""Phim""], ""relationships"": [""tìm""]}","Node labels: Movie
+Relationship types: None
+Properties: Movie {title: STRING}",MATCH (m:Movie) RETURN m,,0,True,True,0.6308174133300781,0,0.0,2026-05-30T22:18:08.335330,,,,
+Tìm tất cả các bộ phim,,,MATCH (m:Movie) RETURN m,,0,True,True,0.6412608623504639,0,0.0,2026-05-30T22:18:08.345773,MATCH (m:Movie) RETURN m,True,1.0,True
+Ai đã đạo diễn bộ phim The Matrix?,"{""nodes"": [""Bộ Phim The Matrix""], ""relationships"": [""đạo diễn""]}","Node labels: Person, Movie
+Relationship types: DIRECTED",MATCH (p:Person)-[:DIRECTED]->(m:Movie {title: 'The Matrix'}) RETURN p.name,,0,True,True,3.5298428535461426,0,0.0,2026-05-30T22:18:11.876583,,,,
+Ai đã đạo diễn bộ phim The Matrix?,,,MATCH (p:Person)-[:DIRECTED]->(m:Movie {title: 'The Matrix'}) RETURN p.name,,0,True,True,3.5392730236053467,0,0.0,2026-05-30T22:18:11.886052,MATCH (p:Person)-[:DIRECTED]->(m:Movie {title: 'The Matrix'}) RETURN p.name,True,1.0,True
+Tom Hanks đã đóng những phim nào?,"{""nodes"": [""Tom Hanks""], ""relationships"": [""đóng""]}","```json
+{
+  ""nodes"": [""Person"", ""Movie""],
+  ""relationships"": [""ACTED_IN""],
+  ""properties"": {
+    ""Person"": [""name""],
+    ""Movie"": [""title""]
+  }
+}
+```",MATCH (p:Person {name: 'Tom Hanks'})-[:ACTED_IN]->(m:Movie) RETURN m.title,,0,True,True,3.4140329360961914,0,0.0,2026-05-30T22:18:15.300989,,,,
+Tom Hanks đã đóng những phim nào?,,,MATCH (p:Person {name: 'Tom Hanks'})-[:ACTED_IN]->(m:Movie) RETURN m.title,,0,True,True,3.4336888790130615,0,0.0,2026-05-30T22:18:15.320675,MATCH (p:Person {name: 'Tom Hanks'})-[:ACTED_IN]->(m:Movie) RETURN m.title,True,1.0,True
+Những ai đã diễn xuất trong phim Cloud Atlas?,"{""nodes"": [""Cloud Atlas""], ""relationships"": [""diễn xuất""]}","```json
+{
+  ""nodes"": [""Person"", ""Movie""],
+  ""relationships"": [""ACTED_IN""],
+  ""properties"": {
+    ""Person"": [""name""],
+    ""Movie"": [""title""]
+  }
+}
+```",MATCH (p:Person)-[:ACTED_IN]->(m:Movie {title: 'Cloud Atlas'}) RETURN p.name,,0,True,True,3.354126214981079,0,0.0,2026-05-30T22:18:18.675558,,,,
+Những ai đã diễn xuất trong phim Cloud Atlas?,,,MATCH (p:Person)-[:ACTED_IN]->(m:Movie {title: 'Cloud Atlas'}) RETURN p.name,,0,True,True,3.367844581604004,0,0.0,2026-05-30T22:18:18.689308,MATCH (p:Person)-[:ACTED_IN]->(m:Movie {title: 'Cloud Atlas'}) RETURN p.name,True,1.0,True
+Keanu Reeves đóng phim vào những năm nào?,"{""nodes"": [""Keanu Reeves""], ""relationships"": [""đóng phim""]}","```json
+{
+  ""nodes"": [""Person"", ""Movie""],
+  ""relationships"": [""ACTED_IN""],
+  ""properties"": {
+    ""Person"": [""name""],
+    ""Movie"": [""released""]
+  }
+}
+```",MATCH (p:Person {name: 'Keanu Reeves'})-[:ACTED_IN]->(m:Movie) RETURN m.released,,0,True,True,61.70153474807739,0,0.0,2026-05-30T22:19:20.391777,,,,
+Keanu Reeves đóng phim vào những năm nào?,,,MATCH (p:Person {name: 'Keanu Reeves'})-[:ACTED_IN]->(m:Movie) RETURN m.released,,0,True,True,61.70824480056763,0,0.0,2026-05-30T22:19:20.398491,MATCH (p:Person {name: 'Keanu Reeves'})-[:ACTED_IN]->(m:Movie) RETURN m.released,True,1.0,True
