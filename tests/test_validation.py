@@ -25,3 +25,31 @@ def test_self_corrector():
     
     result = corrector.correct("Tìm tất cả node", "Node {}", "MATCH n RETURN n", "Syntax error")
     assert result == "MATCH (n) RETURN n"
+
+def test_cypher_validator_ontology_and_unbounded():
+    mock_neo4j = MagicMock()
+    mock_neo4j.get_schema.return_value = "(:drug)-[:indication]->(:disease)\n(:drug)-[:target]->(:gene_or_protein)\n(:drug)-[:is_a]->(:category)"
+    mock_neo4j.execute_query.return_value = []
+    validator = CypherValidator(mock_neo4j)
+
+    ok, _ = validator.validate("MATCH (d:drug)-[:indication]->(dis:disease) RETURN dis.name")
+    assert ok is True
+
+    # Quan hệ bịa phải bị chặn
+    ok, msg = validator.validate("MATCH (d:drug)-[:used_to_treat]->(dis:disease) RETURN dis.name")
+    assert ok is False and "used_to_treat" in msg
+
+    # Nhãn node bịa phải bị chặn
+    ok, msg = validator.validate("MATCH (d:medicine)-[:indication]->(dis:disease) RETURN dis.name")
+    assert ok is False and "medicine" in msg
+
+    # Đường đi không giới hạn [*] phải bị chặn
+    ok, msg = validator.validate("MATCH (d:drug)-[*]-(dis:disease) RETURN dis.name")
+    assert ok is False and "[*]" in msg
+
+    # Viết hoa cứng trong {name: '...'} phải bị chặn (trừ :category)
+    ok, msg = validator.validate("MATCH (d:drug {name: 'Lenvatinib'})-[:indication]->(dis:disease) RETURN dis.name")
+    assert ok is False and "toLower" in msg
+
+    ok, _ = validator.validate("MATCH (c:category {name: 'Micronutrients'}) RETURN c.name")
+    assert ok is True

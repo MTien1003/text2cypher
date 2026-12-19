@@ -4,11 +4,12 @@ from src.generator.cypher_generator import CypherGenerator
 from src.retrieval.ner import NERExtractor
 from src.retrieval.schema_filter import SchemaFilter
 from src.retrieval.few_shot import FewShotRetriever
+from src.retrieval.entity_linker import EntityLinker
 from src.validation.validator import CypherValidator
 from src.validation.self_correction import SelfCorrector
 from src.evaluation.logger import PipelineLogger
 # pyrefly: ignore [missing-import]
-from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 # pyrefly: ignore [missing-import]
 from langchain_community.cache import SQLiteCache
 from langchain_core.globals import set_llm_cache
@@ -29,17 +30,33 @@ def get_pipeline() -> AgenticPipeline:
     """
     global _pipeline_instance
     if _pipeline_instance is None:
-        # LLM chạy trên Groq (model cấu hình qua LLM_MODEL trong .env)
-        llm = ChatGroq(
+        # Tách 2 cấu hình LLM trên OpenRouter:
+        # - llm_fast (reasoning="low"): dùng cho NER & SchemaFilter (nhanh, tránh treo structured output)
+        # - llm_main (reasoning="medium"): dùng cho CypherGenerator & SelfCorrector (suy luận logic tốt hơn)
+        llm_fast = ChatOpenAI(
             model=settings.LLM_MODEL,
             temperature=0.0,
-            api_key=settings.GROQ_API_KEY
+            api_key=settings.OPENROUTER_API_KEY,
+            base_url=settings.OPENROUTER_BASE_URL,
+            timeout=60,
+            max_retries=1,
+            extra_body={"reasoning": {"effort": "low"}}
+        )
+        llm_main = ChatOpenAI(
+            model=settings.LLM_MODEL,
+            temperature=0.0,
+            api_key=settings.OPENROUTER_API_KEY,
+            base_url=settings.OPENROUTER_BASE_URL,
+            timeout=90,
+            max_retries=1,
+            extra_body={"reasoning": {"effort": "medium"}}
         )
         
         neo4j_mgr = Neo4jManager()
-        generator = CypherGenerator(llm)
-        ner = NERExtractor(llm)
-        schema_filter = SchemaFilter(llm)
+        generator = CypherGenerator(llm_main)
+        ner = NERExtractor(llm_fast)
+        schema_filter = SchemaFilter(llm_fast)
+        entity_linker = EntityLinker(neo4j_mgr)
         
         import json
         import os
@@ -53,7 +70,7 @@ def get_pipeline() -> AgenticPipeline:
             
         few_shot = FewShotRetriever(examples)
         validator = CypherValidator(neo4j_mgr)
-        corrector = SelfCorrector(llm)
+        corrector = SelfCorrector(llm_main)
         logger = PipelineLogger("logs")
         
         _pipeline_instance = AgenticPipeline(
@@ -64,7 +81,8 @@ def get_pipeline() -> AgenticPipeline:
             few_shot=few_shot,
             validator=validator,
             corrector=corrector,
-            pipeline_logger=logger
+            pipeline_logger=logger,
+            entity_linker=entity_linker
         )
         
     return _pipeline_instance

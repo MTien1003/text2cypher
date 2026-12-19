@@ -41,3 +41,17 @@ def test_few_shot_retriever(mock_faiss, mock_embeddings):
     result = retriever.get_similar_examples("Users")
     assert "Ví dụ 1:" in result
     assert "MATCH (u:User) RETURN u" in result
+
+def test_entity_linker():
+    from src.retrieval.entity_linker import EntityLinker
+    mock_neo4j = MagicMock()
+    mock_neo4j.execute_query.return_value = [
+        {"label": "disease", "name": "dermatitis, atopic", "score": 9.39}
+    ]
+    linker = EntityLinker(mock_neo4j)
+    # Bỏ qua từ quá chung
+    assert linker.link_entity("diseases") == []
+    # Ánh xạ thực thể cụ thể
+    hint = linker.link_entities(["atopic dermatitis"])
+    assert "dermatitis, atopic" in hint
+    assert ":disease" in hint

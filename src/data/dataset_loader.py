@@ -33,7 +33,7 @@ class DatasetLoader:
 
     def load_python(self, var_name: str = "manual_samples", only_active: bool = True) -> List[Dict[str, Any]]:
         """
-        Đọc dataset dạng file Python (vd: data/evaluation_samples.py chứa `manual_samples = [...]`)
+        Đọc dataset dạng file Python (vd: data/dataset.py chứa `manual_samples = [...]`)
         bằng ast.literal_eval (an toàn, không thực thi code).
 
         Mỗi record gồm: question, expected_cypher, nodes (kết quả chuẩn), active, ...

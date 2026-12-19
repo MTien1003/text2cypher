@@ -15,7 +15,7 @@ from langchain_community.cache import SQLiteCache
 
 logger = get_logger(__name__)
 
-DEFAULT_DATASET = os.path.join("data", "evaluation_samples.py")
+DEFAULT_DATASET = os.path.join("data", "dataset.py")
 
 
 def main() -> None:

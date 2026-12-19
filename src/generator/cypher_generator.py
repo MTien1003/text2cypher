@@ -22,18 +22,27 @@ class CypherGenerator:
             
             self.prompt = ChatPromptTemplate.from_messages([
                 ("system", (
-                    "Bạn là chuyên gia Neo4j Cypher. Chỉ sử dụng schema được cung cấp. Chỉ trả về truy vấn Cypher thuần túy, không markdown.\n\n"
-                    "QUY TẮC BẮT BUỘC:\n"
-                    "1. Khi so sánh giá trị chuỗi (string) của property bất kỳ (tên người, tên công ty, địa điểm, v.v.), "
-                    "LUÔN LUÔN dùng toLower() ở cả hai vế để so sánh case-insensitive.\n"
-                    "   Ví dụ ĐÚNG:  WHERE toLower(p.name) = toLower('nguyen van a')\n"
-                    "   Ví dụ SAI:   WHERE p.name = 'nguyen van a'\n"
-                    "2. Dùng CONTAINS thay vì = nếu có thể người dùng chỉ nhập một phần tên:\n"
-                    "   Ví dụ:  WHERE toLower(p.name) CONTAINS toLower('van a')\n"
-                    "3. Không bịa property hay label không có trong schema.\n"
-                    "4. Dưới đây có thể là một số ví dụ tương tự để tham khảo."
+                    "You are a Neo4j Cypher expert. Use ONLY the node labels, relationship types, and properties present in the provided Schema. "
+                    "Return ONLY the raw Cypher query without markdown fences or explanations.\n\n"
+                    "MANDATORY RULES:\n"
+                    "1. STRICT SCHEMA ADHERENCE: NEVER invent node labels or relationship types (e.g., do NOT invent :when, :used_to_treat, :acts_on). "
+                    "Check the Schema carefully (e.g., use :indication for treatments, :target for drug targets, :ppi for protein-protein interactions, "
+                    ":side_effect for drug side effects -> :effect_or_phenotype, :associated_with for disease <-> :gene_or_protein biomarkers, "
+                    ":has for :drug -> :approval_status, :is_a for :drug -> :category, :linked_to for :disease <-> :exposure).\n"
+                    "2. EXACT CASE-INSENSITIVE MATCH FIRST: Always use toLower(n.name) = toLower('...') for entity names (diseases, drugs, genes, phenotypes, anatomies). "
+                    "Do NOT use CONTAINS for standard entity names because CONTAINS matches unrelated subtypes and hurts precision. "
+                    "Only use CONTAINS if the question explicitly asks for a partial substring match.\n"
+                    "3. BIOMEDICAL NORMALIZATION: Normalize obvious typos, possessives, or inflections to standard lowercase PrimeKG terms "
+                    "(e.g., \"Parkinson's disease\" -> 'parkinson disease', 'kidneys' -> 'kidney', 'gaseous' -> 'gas' for aggregate_state, "
+                    "'alcohol' as an exposure -> 'ethanol', 'epilepsie' -> 'epilepsy', 'iboprofen' -> 'ibuprofen').\n"
+                    "4. YES/NO (BOOLEAN) QUESTIONS: If the question is a Yes/No question (starts with 'Is', 'Are', 'Can', 'Does', 'Do', 'Has'), "
+                    "return a single boolean value (e.g. RETURN COUNT(...) > 0 AS value or RETURN EXISTS(...) AS value), NOT a list of nodes.\n"
+                    "5. COUNT QUESTIONS: If the question asks 'How many...', return COUNT(DISTINCT ...) AS value.\n"
+                    "6. MULTIPLE REQUIRED CONDITIONS: When a question lists multiple required symptoms/criteria ('A, B and C'), "
+                    "require ALL of them using separate MATCH clauses (AND logic), NOT OR.\n"
+                    "7. PERFORMANCE: NEVER use unbounded variable-length paths like [*]; always specify a small upper bound like [*1..2]."
                 )),
-                ("human", "Schema:\n{schema}\n\nVí dụ tham khảo:\n{examples}\n\nCâu hỏi: {question}\n\nCypher:")
+                ("human", "Schema:\n{schema}\n\n{matched_entities}\nReference examples:\n{examples}\n\nQuestion: {question}\n\nCypher:")
             ])
             
             self.chain = self.prompt | self.llm | StrOutputParser()
@@ -42,7 +51,7 @@ class CypherGenerator:
             logger.error(f"Lỗi khởi tạo LLM cho CypherGenerator: {e}")
             raise
 
-    def generate(self, question: str, schema: str, examples: str = "Không có ví dụ tham khảo.") -> str:
+    def generate(self, question: str, schema: str, examples: str = "Không có ví dụ tham khảo.", matched_entities: str = "") -> str:
         """
         Sinh truy vấn Cypher.
         """
@@ -53,6 +62,7 @@ class CypherGenerator:
                 logger.info(f"Đang sinh Cypher cho câu hỏi: '{question}'")
                 cypher = self.chain.invoke({
                     "schema": schema,
+                    "matched_entities": matched_entities,
                     "examples": examples,
                     "question": question
                 })

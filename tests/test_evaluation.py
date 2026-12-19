@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from src.evaluation.metrics import exact_match, google_bleu, result_prf
 from src.data.dataset_loader import DatasetLoader
 
@@ -34,5 +34,5 @@ def test_result_prf():
 
 
 def test_load_python_real_dataset():
-    data = DatasetLoader("data/evaluation_samples.py").load_python()
-    assert len(data) == 69 and all("nodes" in d for d in data)
+    data = DatasetLoader("data/dataset.py").load_python()
+    assert len(data) == 199 and all("nodes" in d for d in data)
